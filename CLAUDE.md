@@ -2,9 +2,26 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Qué es Arcade Vault
+
+Plataforma para jugar online y competir por la mayor cantidad de puntos.
+
 ## Estado del proyecto
 
 Este repositorio es actualmente el andamiaje sin modificar generado por `create-next-app` (Next.js 16.3.2, React 19.2, Tailwind CSS v4, ESLint 9, TypeScript). `app/page.tsx` y `app/layout.tsx` siguen siendo el contenido de plantilla — todavía no hay código de dominio ni convenciones propias que documentar.
+
+## Spec Driven Design
+
+Este proyecto sigue un flujo de Spec Driven Design basado en `/spec` y `/spec-impl`, siguiendo las buenas prácticas de https://github.com/Klerith/fernando-skills.
+
+Las skills de ese repositorio se instalan con:
+
+```bash
+npx skills@latest add Klerith/fernando-skills
+```
+
+## Skills
+Usa siempre /frontend-design para diseñar interfaces de usuario.
 
 ## Next.js 16: no asumas conocimiento previo
 
