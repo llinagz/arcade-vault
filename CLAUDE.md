@@ -8,7 +8,7 @@ Plataforma para jugar online y competir por la mayor cantidad de puntos.
 
 ## Estado del proyecto
 
-Este repositorio es actualmente el andamiaje sin modificar generado por `create-next-app` (Next.js 16.3.2, React 19.2, Tailwind CSS v4, ESLint 9, TypeScript). `app/page.tsx` y `app/layout.tsx` siguen siendo el contenido de plantilla — todavía no hay código de dominio ni convenciones propias que documentar.
+Sobre el andamiaje de `create-next-app` (Next.js 16.3.2, React 19.2, Tailwind CSS v4, ESLint 9, TypeScript) ya existen las pantallas del MVP visual: catálogo (`app/page.tsx`), detalle de juego, juego jugable, salón de la fama y login. Todo el estado (sesión de usuario, puntuaciones) vive en `localStorage` vía `app/_lib/use-scores.ts` y `app/_components/session-provider.tsx` — no hay backend ni base de datos todavía.
 
 ## Spec Driven Design
 
@@ -37,20 +37,16 @@ Nota de tipos: `app/layout.tsx` usa `LayoutProps<"/">` (tipo de ruta generado au
 
 El bloque al final de `AGENTS.md` es regenerado por `next dev` (ver `node_modules/next/dist/server/lib/generate-agent-files.js`); si aparece como cambio sin comitear tras ejecutar `next dev`, coméntalo junto con el resto del trabajo en vez de eliminarlo.
 
-## Comandos
-
-```bash
-npm run dev     # servidor de desarrollo (Turbopack)
-npm run build   # build de producción
-npm run start   # sirve el build de producción
-npm run lint    # ESLint (eslint-config-next: core-web-vitals + typescript)
-```
 
 No hay suite de tests configurada todavía.
 
 ## Arquitectura
 
 - App Router (`app/`), sin Pages Router.
+- Rutas: `/` (catálogo), `/juegos/[id]` (detalle + leaderboard), `/juegos/[id]/jugar` (juego jugable), `/salon` (salón de la fama), `/login`.
+- `app/_lib/data.ts` centraliza el catálogo de juegos (`GAMES`), categorías (`CATS`) y el generador determinista de puntuaciones de ejemplo (`seededScores`). `app/_lib/types.ts` define los tipos de dominio (`Game`, `ScoreRow`, `SessionUser`, `ScoreEntry`).
+- Persistencia: no hay backend. La sesión de usuario y las puntuaciones se guardan en `localStorage` (`app/_components/session-provider.tsx` expone `useSession()`; `app/_lib/use-scores.ts` expone `addScore()`).
+- Componentes compartidos en `app/_components/` (`nav.tsx`, `game-card.tsx`, `session-provider.tsx`).
 - Estilos con Tailwind v4 vía `@import "tailwindcss"` en `app/globals.css`; variables de tema (`--color-background`, `--font-sans`, etc.) definidas con el bloque `@theme inline` de Tailwind v4, no en `tailwind.config`.
 - Fuentes con `next/font/google` (Geist, Geist Mono), expuestas como variables CSS y consumidas desde `@theme inline`.
 - Alias de imports: `@/*` apunta a la raíz del proyecto (`tsconfig.json`).
