@@ -1,6 +1,6 @@
 # 01 · MVP de pantallas visuales de Arcade Vault
 
-**Estado:** Approved
+**Estado:** Implementado
 **Depende de:** —
 **Fecha:** 2026-08-25
 
