@@ -757,6 +757,10 @@ a {
   margin: 48px auto;
   padding: 0 32px;
 }
+.av-detail > * {
+  transform: translateZ(0);
+  isolation: isolate;
+}
 @media (max-width: 900px) {
   .av-detail {
     grid-template-columns: 1fr;
@@ -1513,6 +1517,10 @@ a {
 }
 .fade-in {
   animation: fadeIn 240ms ease-out;
+}
+.fade-in > * {
+  transform: translateZ(0);
+  isolation: isolate;
 }
 @keyframes fadeIn {
   from {
