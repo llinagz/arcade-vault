@@ -23,6 +23,8 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<SessionUser | null>(null);
 
   useEffect(() => {
+    // Read localStorage only after mount to keep server/client markup identical on first paint.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setUser(readUser());
   }, []);
 

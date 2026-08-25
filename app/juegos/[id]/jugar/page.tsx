@@ -15,13 +15,15 @@ export default function GamePlayerPage({ params }: PageProps<"/juegos/[id]/jugar
 
   const [score, setScore] = useState(0);
   const [lives] = useState(3);
-  const [level, setLevel] = useState(1);
+  const level = Math.floor(score / 2500) + 1;
   const [paused, setPaused] = useState(false);
   const [over, setOver] = useState(false);
   const [name, setName] = useState(user ? user.name : "INVITADO");
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
+    // Reset the editable name whenever the session user resolves/changes.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setName(user ? user.name : "INVITADO");
   }, [user]);
 
@@ -31,16 +33,11 @@ export default function GamePlayerPage({ params }: PageProps<"/juegos/[id]/jugar
     return () => clearInterval(t);
   }, [over, paused]);
 
-  useEffect(() => {
-    if (score > 0 && score % 2500 < 100) setLevel((l) => l + 1);
-  }, [score]);
-
   if (!game) notFound();
 
   const endGame = () => setOver(true);
   const restart = () => {
     setScore(0);
-    setLevel(1);
     setPaused(false);
     setOver(false);
     setSaved(false);

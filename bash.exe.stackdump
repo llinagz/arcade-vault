@@ -15,9 +15,9 @@ Loaded modules:
 7FF95C360000 USER32.dll
 7FF959CE0000 win32u.dll
 7FF95C130000 GDI32.dll
-000210040000 msys-2.0.dll
 7FF959AF0000 gdi32full.dll
 7FF9599B0000 msvcp_win.dll
+000210040000 msys-2.0.dll
 7FF959850000 ucrtbase.dll
 7FF95C160000 advapi32.dll
 7FF95BF60000 msvcrt.dll
