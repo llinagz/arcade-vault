@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Press_Start_2P, JetBrains_Mono, Courier_Prime } from "next/font/google";
+import { SessionProvider } from "@/app/_components/session-provider";
 import "./globals.css";
 
 const pixelFont = Press_Start_2P({
@@ -34,7 +35,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         <div className="av-bg" />
         <div className="av-noise" />
-        <div className="av-main">{children}</div>
+        <SessionProvider>
+          <div className="av-main">{children}</div>
+        </SessionProvider>
       </body>
     </html>
   );
