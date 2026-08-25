@@ -1,6 +1,6 @@
 # 02 · Home / Landing page
 
-**Estado:** Aprobado
+**Estado:** Implementado
 **Depende de:** 01
 **Fecha:** 2026-08-25
 
