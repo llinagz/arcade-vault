@@ -1,6 +1,6 @@
 # 03 · Acerca de + Contacto
 
-**Estado:** Draft
+**Estado:** Aprobado
 **Depende de:** 02
 **Fecha:** 2026-08-25
 
