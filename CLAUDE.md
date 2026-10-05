@@ -21,6 +21,7 @@ npx skills@latest add Klerith/fernando-skills
 ```
 
 ## Skills
+
 Usa siempre /frontend-design para diseñar interfaces de usuario.
 
 ## Next.js 16: no asumas conocimiento previo
@@ -28,6 +29,7 @@ Usa siempre /frontend-design para diseñar interfaces de usuario.
 Este proyecto usa una versión de Next.js con cambios de ruptura respecto a versiones anteriores. **Antes de escribir código**, consulta la guía relevante en `node_modules/next/dist/docs/` (en monorepos puede que `next` no sea visible desde la raíz del repo — resuélvelo relativo a este archivo). Presta especial atención a los avisos de deprecación.
 
 Docs más relevantes para empezar:
+
 - `01-app/01-getting-started/02-project-structure.md`
 - `01-app/01-getting-started/03-layouts-and-pages.md`
 - `01-app/01-getting-started/05-server-and-client-components.md`
@@ -36,7 +38,6 @@ Docs más relevantes para empezar:
 Nota de tipos: `app/layout.tsx` usa `LayoutProps<"/">` (tipo de ruta generado automáticamente) en lugar de tipar `children` manualmente — es el patrón esperado en esta versión de Next.js, no un error.
 
 El bloque al final de `AGENTS.md` es regenerado por `next dev` (ver `node_modules/next/dist/server/lib/generate-agent-files.js`); si aparece como cambio sin comitear tras ejecutar `next dev`, coméntalo junto con el resto del trabajo en vez de eliminarlo.
-
 
 No hay suite de tests configurada todavía.
 
@@ -50,3 +51,4 @@ No hay suite de tests configurada todavía.
 - Estilos con Tailwind v4 vía `@import "tailwindcss"` en `app/globals.css`; variables de tema (`--color-background`, `--font-sans`, etc.) definidas con el bloque `@theme inline` de Tailwind v4, no en `tailwind.config`.
 - Fuentes con `next/font/google` (Geist, Geist Mono), expuestas como variables CSS y consumidas desde `@theme inline`.
 - Alias de imports: `@/*` apunta a la raíz del proyecto (`tsconfig.json`).
+- Formateo automático: un hook `PostToolUse` (`.claude/settings.json` + `.claude/hooks/format-file.mjs`) pasa cada fichero creado/editado por Prettier y, si es JS/TS, por `eslint --fix`. Para formatear todo el repo a mano: `npm run format` (o `npm run format:check` sin escribir).
