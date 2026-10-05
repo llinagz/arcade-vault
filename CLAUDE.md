@@ -8,7 +8,9 @@ Plataforma para jugar online y competir por la mayor cantidad de puntos.
 
 ## Estado del proyecto
 
-Sobre el andamiaje de `create-next-app` (Next.js 16.3.2, React 19.2, Tailwind CSS v4, ESLint 9, TypeScript) ya existen las pantallas del MVP visual: catálogo (`app/page.tsx`), detalle de juego, juego jugable, salón de la fama y login. Todo el estado (sesión de usuario, puntuaciones) vive en `localStorage` vía `app/_lib/use-scores.ts` y `app/_components/session-provider.tsx` — no hay backend ni base de datos todavía.
+Sobre el andamiaje de `create-next-app` (Next.js 16.3.2, React 19.2, Tailwind CSS v4, ESLint 9, TypeScript) ya existen las pantallas del MVP visual: catálogo (`app/page.tsx`), detalle de juego, juego jugable, salón de la fama y login. Todo el estado (sesión de usuario, puntuaciones) vive en `localStorage` vía `app/_lib/use-scores.ts` y `app/_components/session-provider.tsx` — no hay base de datos todavía.
+
+Existe la infraestructura base de Supabase (clientes, refresco de sesión en `proxy.ts` y un endpoint de salud), pero todavía nada la usa: sesión y puntuaciones siguen en `localStorage` hasta los specs de autenticación y base de datos.
 
 ## Spec Driven Design
 
@@ -46,7 +48,9 @@ No hay suite de tests configurada todavía.
 - App Router (`app/`), sin Pages Router.
 - Rutas: `/` (catálogo), `/juegos/[id]` (detalle + leaderboard), `/juegos/[id]/jugar` (juego jugable), `/salon` (salón de la fama), `/login`.
 - `app/_lib/data.ts` centraliza el catálogo de juegos (`GAMES`), categorías (`CATS`) y el generador determinista de puntuaciones de ejemplo (`seededScores`). `app/_lib/types.ts` define los tipos de dominio (`Game`, `ScoreRow`, `SessionUser`, `ScoreEntry`).
-- Persistencia: no hay backend. La sesión de usuario y las puntuaciones se guardan en `localStorage` (`app/_components/session-provider.tsx` expone `useSession()`; `app/_lib/use-scores.ts` expone `addScore()`).
+- Persistencia: la sesión de usuario y las puntuaciones se guardan en `localStorage` (`app/_components/session-provider.tsx` expone `useSession()`; `app/_lib/use-scores.ts` expone `addScore()`). Supabase está integrado como infraestructura pero sin uso todavía (ver siguiente punto).
+- Supabase (proyecto remoto, sin stack local ni Supabase CLI): `app/_lib/supabase/` contiene `env.ts` (`getSupabaseEnv()`, lanza un error que nombra la variable ausente), `client.ts` (`createClient()` de navegador), `server.ts` (`createClient()` asíncrono para Server Components, Route Handlers y Server Actions) y `session.ts` (`updateSession()`, refresca el token con `getClaims()`). Los clientes no se cachean: cada llamada crea uno nuevo. `proxy.ts` (raíz; convención de Next.js 16 que sustituye a `middleware.ts`) invoca `updateSession` en cada petición salvo estáticos e imágenes, y no redirige ni bloquea ninguna ruta. `GET /api/health/supabase` (`app/api/health/supabase/route.ts`) responde `200 { status: "ok" }` o `500 { status: "error" }` según llegue al endpoint de salud de Auth.
+- Variables de entorno de Supabase (en `.env.local`, ignorado por git; plantilla en `.env.local.example`): `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (formato `sb_publishable_...`). Son obligatorias: sin ellas el proxy falla en todas las rutas. No se usa ninguna service role key (ni cliente administrativo que se salte RLS).
 - Componentes compartidos en `app/_components/` (`nav.tsx`, `game-card.tsx`, `session-provider.tsx`).
 - Estilos con Tailwind v4 vía `@import "tailwindcss"` en `app/globals.css`; variables de tema (`--color-background`, `--font-sans`, etc.) definidas con el bloque `@theme inline` de Tailwind v4, no en `tailwind.config`.
 - Fuentes con `next/font/google` (Geist, Geist Mono), expuestas como variables CSS y consumidas desde `@theme inline`.
