@@ -1,21 +1,32 @@
 "use client";
 
-import { use, useEffect, useState } from "react";
+import { use, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { notFound } from "next/navigation";
 import { GAMES } from "@/app/_lib/data";
+import { ENGINES } from "@/app/_games/registry";
 import { addScore } from "@/app/_lib/use-scores";
 import { useSession } from "@/app/_components/session-provider";
+import {
+  GameCanvas,
+  type GameCanvasHandle,
+} from "@/app/_components/game-canvas";
 
-export default function GamePlayerPage({ params }: PageProps<"/juegos/[id]/jugar">) {
+export default function GamePlayerPage({
+  params,
+}: PageProps<"/juegos/[id]/jugar">) {
   const { id } = use(params);
   const game = GAMES.find((g) => g.id === id);
+  // Motor real del juego, si lo tiene; si no, se conserva la simulación.
+  const factory = game ? ENGINES[game.id] : undefined;
   const router = useRouter();
   const { user } = useSession();
+  const canvasRef = useRef<GameCanvasHandle>(null);
 
   const [score, setScore] = useState(0);
-  const [lives] = useState(3);
-  const level = Math.floor(score / 2500) + 1;
+  const [lives, setLives] = useState(3);
+  const [engineLevel, setEngineLevel] = useState(1);
+  const level = factory ? engineLevel : Math.floor(score / 2500) + 1;
   const [paused, setPaused] = useState(false);
   const [over, setOver] = useState(false);
   const [name, setName] = useState(user ? user.name : "INVITADO");
@@ -28,16 +39,53 @@ export default function GamePlayerPage({ params }: PageProps<"/juegos/[id]/jugar
   }, [user]);
 
   useEffect(() => {
-    if (over || paused) return;
-    const t = setInterval(() => setScore((s) => s + Math.floor(10 + Math.random() * 90)), 220);
+    if (factory || over || paused) return;
+    const t = setInterval(
+      () => setScore((s) => s + Math.floor(10 + Math.random() * 90)),
+      220,
+    );
     return () => clearInterval(t);
-  }, [over, paused]);
+  }, [factory, over, paused]);
+
+  // Con motor real: P y Esc alternan la pausa, y ocultar la pestaña pausa la partida.
+  useEffect(() => {
+    if (!factory || over) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.code !== "KeyP" && e.code !== "Escape") return;
+      const t = e.target;
+      if (
+        t instanceof HTMLElement &&
+        (t.tagName === "INPUT" ||
+          t.tagName === "TEXTAREA" ||
+          t.isContentEditable)
+      )
+        return;
+      setPaused((p) => !p);
+    };
+    const onVisibility = () => {
+      if (document.hidden) setPaused(true);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [factory, over]);
 
   if (!game) notFound();
 
-  const endGame = () => setOver(true);
+  const endGame = () => {
+    if (factory)
+      canvasRef.current?.end(); // el motor avisa por onGameOver
+    else setOver(true);
+  };
   const restart = () => {
+    canvasRef.current?.restart();
     setScore(0);
+    setLives(3);
+    setEngineLevel(1);
     setPaused(false);
     setOver(false);
     setSaved(false);
@@ -72,13 +120,23 @@ export default function GamePlayerPage({ params }: PageProps<"/juegos/[id]/jugar
           </div>
         </div>
         <div className="hud-actions">
-          <button className="btn yellow" onClick={() => setPaused((p) => !p)}>
+          <button
+            className="btn yellow"
+            onClick={(e) => {
+              setPaused((p) => !p);
+              // Sin foco, Espacio dispara en lugar de volver a pulsar el botón
+              if (factory) e.currentTarget.blur();
+            }}
+          >
             {paused ? "REANUDAR" : "PAUSA"}
           </button>
           <button className="btn magenta" onClick={endGame}>
             FIN
           </button>
-          <button className="btn ghost" onClick={() => router.push(`/juegos/${game.id}`)}>
+          <button
+            className="btn ghost"
+            onClick={() => router.push(`/juegos/${game.id}`)}
+          >
             SALIR
           </button>
         </div>
@@ -86,20 +144,48 @@ export default function GamePlayerPage({ params }: PageProps<"/juegos/[id]/jugar
 
       <div className="crt">
         <div className="crt-screen">
-          <div className="game-arena">
-            <div className="grid-floor"></div>
-            <div className="enemy e1"></div>
-            <div className="enemy e2"></div>
-            <div className="enemy e3"></div>
-            <div className="player-ship"></div>
-          </div>
+          {factory ? (
+            <GameCanvas
+              ref={canvasRef}
+              factory={factory}
+              paused={paused}
+              callbacks={{
+                onScore: setScore,
+                onLives: setLives,
+                onLevel: setEngineLevel,
+                onGameOver: (finalScore) => {
+                  setScore(finalScore);
+                  setOver(true);
+                },
+              }}
+            />
+          ) : (
+            <div className="game-arena">
+              <div className="grid-floor"></div>
+              <div className="enemy e1"></div>
+              <div className="enemy e2"></div>
+              <div className="enemy e3"></div>
+              <div className="player-ship"></div>
+            </div>
+          )}
           {paused && (
-            <div className="crt-content" style={{ background: "rgba(0,0,0,0.6)", zIndex: 5 }}>
+            <div
+              className="crt-content"
+              style={{ background: "rgba(0,0,0,0.6)", zIndex: 5 }}
+            >
               <div>
                 <div className="pixel neon-yellow" style={{ fontSize: 22 }}>
                   EN PAUSA
                 </div>
-                <div className="mono" style={{ fontSize: 11, color: "var(--ink-dim)", marginTop: 10, letterSpacing: "0.16em" }}>
+                <div
+                  className="mono"
+                  style={{
+                    fontSize: 11,
+                    color: "var(--ink-dim)",
+                    marginTop: 10,
+                    letterSpacing: "0.16em",
+                  }}
+                >
                   PULSA REANUDAR PARA CONTINUAR
                 </div>
               </div>
@@ -112,6 +198,7 @@ export default function GamePlayerPage({ params }: PageProps<"/juegos/[id]/jugar
           <span>CARGA · 1MB</span>
         </div>
       </div>
+      {factory && <div className="keyboard-notice">REQUIERE TECLADO</div>}
 
       {over && (
         <div className="modal-bd">
@@ -123,7 +210,9 @@ export default function GamePlayerPage({ params }: PageProps<"/juegos/[id]/jugar
               <div className="input-row">
                 <input
                   value={name}
-                  onChange={(e) => setName(e.target.value.toUpperCase().slice(0, 10))}
+                  onChange={(e) =>
+                    setName(e.target.value.toUpperCase().slice(0, 10))
+                  }
                   placeholder="TUS INICIALES"
                 />
                 <button className="btn yellow" onClick={saveScore}>
@@ -137,7 +226,10 @@ export default function GamePlayerPage({ params }: PageProps<"/juegos/[id]/jugar
               <button className="btn" onClick={restart}>
                 JUGAR DE NUEVO
               </button>
-              <button className="btn magenta" onClick={() => router.push("/biblioteca")}>
+              <button
+                className="btn magenta"
+                onClick={() => router.push("/biblioteca")}
+              >
                 VOLVER AL VAULT
               </button>
             </div>
