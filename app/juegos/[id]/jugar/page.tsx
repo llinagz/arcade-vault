@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { notFound } from "next/navigation";
 import { GAMES } from "@/app/_lib/data";
 import { ENGINES } from "@/app/_games/registry";
-import { addScore } from "@/app/_lib/use-scores";
+import { saveScore } from "@/app/_lib/save-score";
 import { useSession } from "@/app/_components/session-provider";
 import {
   GameCanvas,
@@ -30,7 +30,11 @@ export default function GamePlayerPage({
   const [paused, setPaused] = useState(false);
   const [over, setOver] = useState(false);
   const [name, setName] = useState(user ? user.name : "INVITADO");
-  const [saved, setSaved] = useState(false);
+  const [saveState, setSaveState] = useState<
+    "idle" | "saving" | "saved" | "error"
+  >("idle");
+  // Cuenta las partidas: un guardado en curso no debe pisar el estado de otra.
+  const runRef = useRef(0);
 
   useEffect(() => {
     // Reset the editable name whenever the session user resolves/changes.
@@ -88,12 +92,17 @@ export default function GamePlayerPage({
     setEngineLevel(1);
     setPaused(false);
     setOver(false);
-    setSaved(false);
+    runRef.current += 1;
+    setSaveState("idle");
   };
 
-  const saveScore = () => {
-    addScore({ game: game.id, score, name });
-    setSaved(true);
+  const handleSave = async () => {
+    if (!name.trim() || saveState === "saving") return;
+    const run = runRef.current;
+    setSaveState("saving");
+    const { ok } = await saveScore({ gameId: game.id, name, score });
+    if (run !== runRef.current) return;
+    setSaveState(ok ? "saved" : "error");
   };
 
   return (
@@ -206,21 +215,40 @@ export default function GamePlayerPage({
             <h2>FIN DEL JUEGO</h2>
             <div className="final-label">PUNTUACIÓN FINAL</div>
             <div className="final">{score.toLocaleString("es-ES")}</div>
-            {!saved ? (
-              <div className="input-row">
-                <input
-                  value={name}
-                  onChange={(e) =>
-                    setName(e.target.value.toUpperCase().slice(0, 10))
-                  }
-                  placeholder="TUS INICIALES"
-                />
-                <button className="btn yellow" onClick={saveScore}>
-                  GUARDAR PUNTUACIÓN
-                </button>
+            {!factory ? (
+              <div className="test-notice">
+                PARTIDA DE PRUEBA · NO SE GUARDA
               </div>
-            ) : (
+            ) : saveState === "saved" ? (
               <div className="toast-saved">▸ PUNTUACIÓN GUARDADA_</div>
+            ) : (
+              <>
+                <div className="input-row">
+                  <input
+                    value={name}
+                    onChange={(e) =>
+                      setName(e.target.value.toUpperCase().slice(0, 10))
+                    }
+                    placeholder="TUS INICIALES"
+                    disabled={saveState === "saving"}
+                  />
+                  <button
+                    className="btn yellow"
+                    onClick={handleSave}
+                    disabled={!name.trim() || saveState === "saving"}
+                  >
+                    {saveState === "saving"
+                      ? "GUARDANDO…"
+                      : "GUARDAR PUNTUACIÓN"}
+                  </button>
+                </div>
+                {saveState === "error" && (
+                  <div className="save-error" role="alert">
+                    NO SE PUDO GUARDAR LA PUNTUACIÓN. REVISA LA CONEXIÓN Y
+                    REINTÉNTALO.
+                  </div>
+                )}
+              </>
             )}
             <div className="actions">
               <button className="btn" onClick={restart}>

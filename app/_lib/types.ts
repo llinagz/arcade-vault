@@ -22,10 +22,3 @@ export type ScoreRow = {
 export type SessionUser = {
   name: string;
 };
-
-export type ScoreEntry = {
-  game: string; // Game.id
-  score: number;
-  name: string;
-  at: number; // Date.now()
-};
