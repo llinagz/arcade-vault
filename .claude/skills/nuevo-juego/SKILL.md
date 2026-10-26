@@ -34,6 +34,8 @@ Lee antes de empezar, en este directorio:
 - `encaje-plataforma.md`: puntos de integración, contrato de motores, supuestos fijos de la plataforma y cómo ampliarlos.
 - `plantilla-spec-juego.md`: el esqueleto del spec, con alcance, plan, criterios, decisiones y riesgos ya resueltos para este patrón.
 
+Y en `.claude/skills/spec/`, antes de escribir el spec (Fase 4), `SKILL.md` y `template.md`: las reglas generales de `/spec` sobre cómo se redacta y se guarda un spec.
+
 Responde en el idioma del usuario (normalmente español).
 
 ## Fase 1 — Contexto y origen del juego
@@ -79,7 +81,9 @@ Para cuando puedas responder sin suponer nada: qué ficheros cambian, cuál es e
 
 ## Fase 4 — Escribir y guardar el spec
 
-1. Rellena `plantilla-spec-juego.md`. Sustituye cada marcador `<…>` y borra los bloques condicionales que no apliquen. No dejes TODOs ni marcadores. La única excepción es `<versión>` en el nombre de la migración, que solo se conoce al aplicarla y la fija `/spec-impl`.
+**Antes de crear el fichero del spec, lee la skill `/spec`**: `.claude/skills/spec/SKILL.md` (sus Fases 3 y 4, sus "Hard rules" y los "Common mistakes") y `.claude/skills/spec/template.md`. Son la referencia base de cómo se escribe y se guarda un spec en este proyecto: objetivo en una sola frase, alcance con "dentro" y "fuera" explícitos, pasos que dejan el sistema funcional, criterios booleanos y verificables, decisiones con su motivo, sin TODOs ni código largo, y siembra de `specs/.spec-config.yml` si no existe. Esta skill solo añade lo propio de los juegos. Si `/spec` y esta skill chocan en el formato (p. ej. la cabecera en blockquote de `template.md`), manda lo que hacen los specs existentes de `specs/`, como pide el propio `/spec`.
+
+1. Rellena `plantilla-spec-juego.md` respetando esas reglas de `/spec`. Sustituye cada marcador `<…>` y borra los bloques condicionales que no apliquen. No dejes TODOs ni marcadores. La única excepción es `<versión>` en el nombre de la migración, que solo se conoce al aplicarla y la fija `/spec-impl`.
 2. Cada regla del juego lleva un criterio que se pueda comprobar a mano jugando. Las reglas aleatorias se expresan como algo observable (p. ej. "en 14 piezas seguidas salen las 7 piezas dos veces").
 3. Número: el siguiente al mayor de `specs/`, con dos dígitos. Slug: `<id>-juego-real`. Fecha: la del session context. Estado: `Borrador`. `**Depende de:** 05, 06`.
 4. Escribe `specs/NN-<id>-juego-real.md` sin pedir permiso. Pregunta solo si el fichero ya existe.
