@@ -1,7 +1,9 @@
 import { createAsteroids } from "./asteroids";
-import type { GameFactory } from "./types";
+import { createTetris } from "./tetris";
+import type { GameDefinition } from "./types";
 
 // id de juego -> motor real. Los juegos que no estén aquí usan la simulación.
-export const ENGINES: Record<string, GameFactory> = {
-  asteroids: createAsteroids,
+export const ENGINES: Record<string, GameDefinition> = {
+  asteroids: { factory: createAsteroids },
+  tetris: { factory: createTetris, showLives: false },
 };

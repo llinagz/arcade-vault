@@ -718,6 +718,23 @@ a {
   image-rendering: pixelated;
 }
 
+.cover-tetris {
+  background: linear-gradient(180deg, #170022 0%, #05000a 70%);
+}
+.cover-tetris::after {
+  content: "";
+  position: absolute;
+  inset: 38% 18% 0 18%;
+  background:
+    linear-gradient(#ff006e, #ff006e) 0 20% / 22% 20%,
+    linear-gradient(#c400ff, #c400ff) 26% 60% / 22% 40%,
+    linear-gradient(#ff006e, #ff006e) 52% 0 / 22% 100%,
+    linear-gradient(#e000a8, #e000a8) 78% 40% / 22% 60%;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 0 8px rgba(255, 0, 110, 0.35));
+  image-rendering: pixelated;
+}
+
 .cover-snake {
   background: linear-gradient(135deg, #003a2a, #0a0a18);
 }

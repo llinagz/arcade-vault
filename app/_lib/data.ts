@@ -24,6 +24,17 @@ export const GAMES: Game[] = [
     plays: "12.4K",
   },
   {
+    id: "tetris",
+    title: "TETRIS",
+    short: "Encaja las piezas antes de que lleguen arriba.",
+    long: "Siete piezas geométricas caen en una cuadrícula vacía. Gíralas, deslízalas y completa filas enteras para que desaparezcan. La caída se acelera cada 10 líneas y un solo descuido puede llenar el tablero.",
+    cat: "PUZZLE",
+    cover: "cover-tetris",
+    color: "magenta",
+    best: 0,
+    plays: "0",
+  },
+  {
     id: "caida",
     title: "CAÍDA",
     short: "Encaja las piezas antes de que el techo te aplaste.",

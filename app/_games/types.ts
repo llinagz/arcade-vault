@@ -17,3 +17,8 @@ export type GameFactory = (
   canvas: HTMLCanvasElement,
   callbacks: GameCallbacks,
 ) => GameEngine;
+
+export type GameDefinition = {
+  factory: GameFactory;
+  showLives?: boolean; // por defecto true
+};
