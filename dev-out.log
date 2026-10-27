@@ -1,0 +1,135 @@
+
+> arcade-vault@0.1.0 dev
+> next dev
+
+▲ Next.js 16.3.2 (Turbopack)
+- Local:         http://localhost:3000
+- Network:       http://192.168.172.3:3000
+- Environments: .env.local
+✓ Ready in 4.6s
+✓ Running next.config.ts took 244ms
+
+ GET /juegos/asteroids/jugar 200 in 1913ms (next.js: 1083ms, proxy.ts: 540ms, application-code: 289ms)
+[browser] A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:
+
+- A server/client branch `if (typeof window !== 'undefined')`.
+- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.
+- Date formatting in a user's locale which doesn't match the server.
+- External changing data without sending a snapshot of it along with the HTML.
+- Invalid HTML tag nesting.
+
+It can also happen if the client has a browser extension installed which messes with the HTML before React loaded.
+
+https://react.dev/link/hydration-mismatch
+
+  ...
+    <HotReload globalError={[...]} webSocket={WebSocket} staticIndicatorState={{pathname:null, ...}}>
+      <AppDevOverlayErrorBoundary globalError={[...]}>
+        <ReplaySsrOnlyErrors>
+        <DevRootHTTPAccessFallbackBoundary>
+          <HTTPAccessFallbackBoundary notFound={<NotAllowedRootHTTPFallbackError>}>
+            <HTTPAccessFallbackErrorBoundary pathname="/juegos/as..." notFound={<NotAllowedRootHTTPFallbackError>} ...>
+              <RedirectBoundary>
+                <RedirectErrorBoundary router={{...}}>
+                  <Head>
+                  <__next_root_layout_boundary__>
+                    <SegmentViewNode type="layout" pagePath="layout.tsx">
+                      <SegmentTrieNode>
+                      <link>
+                      <script>
+                      <RootLayout>
+                        <html lang="es" className="press_star...">
+                          <body
+-                           cz-shortcut-listen="true"
+                          >
+                  ...
+ 
+ GET /biblioteca 200 in 129ms (next.js: 40ms, proxy.ts: 8ms, application-code: 81ms)
+[browser] A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:
+
+- A server/client branch `if (typeof window !== 'undefined')`.
+- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.
+- Date formatting in a user's locale which doesn't match the server.
+- External changing data without sending a snapshot of it along with the HTML.
+- Invalid HTML tag nesting.
+
+It can also happen if the client has a browser extension installed which messes with the HTML before React loaded.
+
+https://react.dev/link/hydration-mismatch
+
+  ...
+    <HotReload globalError={[...]} webSocket={WebSocket} staticIndicatorState={{pathname:null, ...}}>
+      <AppDevOverlayErrorBoundary globalError={[...]}>
+        <ReplaySsrOnlyErrors>
+        <DevRootHTTPAccessFallbackBoundary>
+          <HTTPAccessFallbackBoundary notFound={<NotAllowedRootHTTPFallbackError>}>
+            <HTTPAccessFallbackErrorBoundary pathname="/biblioteca" notFound={<NotAllowedRootHTTPFallbackError>} ...>
+              <RedirectBoundary>
+                <RedirectErrorBoundary router={{...}}>
+                  <Head>
+                  <__next_root_layout_boundary__>
+                    <SegmentViewNode type="layout" pagePath="layout.tsx">
+                      <SegmentTrieNode>
+                      <link>
+                      <script>
+                      <RootLayout>
+                        <html lang="es" className="press_star...">
+                          <body
+-                           cz-shortcut-listen="true"
+                          >
+                  ...
+ 
+ GET /juegos/tetris 200 in 1771ms (next.js: 581ms, proxy.ts: 7ms, application-code: 1183ms)
+ GET /juegos/tetris/jugar 200 in 145ms (next.js: 35ms, proxy.ts: 5ms, application-code: 105ms)
+[browser] A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:
+
+- A server/client branch `if (typeof window !== 'undefined')`.
+- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.
+- Date formatting in a user's locale which doesn't match the server.
+- External changing data without sending a snapshot of it along with the HTML.
+- Invalid HTML tag nesting.
+
+It can also happen if the client has a browser extension installed which messes with the HTML before React loaded.
+
+https://react.dev/link/hydration-mismatch
+
+  ...
+    <HotReload globalError={[...]} webSocket={WebSocket} staticIndicatorState={{pathname:null, ...}}>
+      <AppDevOverlayErrorBoundary globalError={[...]}>
+        <ReplaySsrOnlyErrors>
+        <DevRootHTTPAccessFallbackBoundary>
+          <HTTPAccessFallbackBoundary notFound={<NotAllowedRootHTTPFallbackError>}>
+            <HTTPAccessFallbackErrorBoundary pathname="/juegos/te..." notFound={<NotAllowedRootHTTPFallbackError>} ...>
+              <RedirectBoundary>
+                <RedirectErrorBoundary router={{...}}>
+                  <Head>
+                  <__next_root_layout_boundary__>
+                    <SegmentViewNode type="layout" pagePath="layout.tsx">
+                      <SegmentTrieNode>
+                      <link>
+                      <script>
+                      <RootLayout>
+                        <html lang="es" className="press_star...">
+                          <body
+-                           cz-shortcut-listen="true"
+                          >
+                  ...
+ 
+ GET /juegos/tetris 200 in 481ms (next.js: 28ms, proxy.ts: 6ms, application-code: 446ms)
+ GET / 200 in 140ms (next.js: 33ms, proxy.ts: 9ms, application-code: 98ms)
+ GET /biblioteca 200 in 40ms (next.js: 5ms, proxy.ts: 8ms, application-code: 26ms)
+ GET /salon 200 in 737ms (next.js: 102ms, proxy.ts: 6ms, application-code: 628ms)
+ GET /salon 200 in 542ms (next.js: 7ms, proxy.ts: 7ms, application-code: 528ms)
+ GET /juegos/caida/jugar 200 in 90ms (next.js: 31ms, proxy.ts: 6ms, application-code: 52ms)
+ GET /juegos/tetris/jugar 200 in 154ms (next.js: 41ms, proxy.ts: 7ms, application-code: 106ms)
+ GET /juegos/tetris 200 in 763ms (next.js: 32ms, proxy.ts: 9ms, application-code: 722ms)
+ GET /biblioteca 200 in 569ms (next.js: 28ms, proxy.ts: 27ms, application-code: 513ms)
+ GET / 200 in 23ms (next.js: 3ms, proxy.ts: 5ms, application-code: 15ms)
+ GET /biblioteca 200 in 36ms (next.js: 5ms, proxy.ts: 6ms, application-code: 26ms)
+ GET /juegos/caida 200 in 485ms (next.js: 28ms, proxy.ts: 3ms, application-code: 454ms)
+ GET /juegos/caida/jugar 200 in 57ms (next.js: 37ms, proxy.ts: 4ms, application-code: 16ms)
+ GET /juegos/caida 200 in 174ms (next.js: 32ms, proxy.ts: 5ms, application-code: 136ms)
+ GET /biblioteca 200 in 20ms (next.js: 3ms, proxy.ts: 3ms, application-code: 14ms)
+ GET /juegos/tetris 200 in 295ms (next.js: 27ms, proxy.ts: 3ms, application-code: 265ms)
+ GET /juegos/tetris/jugar 200 in 51ms (next.js: 30ms, proxy.ts: 8ms, application-code: 14ms)
+ GET /biblioteca 200 in 25ms (next.js: 4ms, proxy.ts: 3ms, application-code: 18ms)

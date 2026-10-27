@@ -18,7 +18,9 @@ export default function GamePlayerPage({
   const { id } = use(params);
   const game = GAMES.find((g) => g.id === id);
   // Motor real del juego, si lo tiene; si no, se conserva la simulación.
-  const factory = game ? ENGINES[game.id] : undefined;
+  const def = game ? ENGINES[game.id] : undefined;
+  const factory = def?.factory;
+  const showLives = def?.showLives ?? true;
   const router = useRouter();
   const { user } = useSession();
   const canvasRef = useRef<GameCanvasHandle>(null);
@@ -88,7 +90,7 @@ export default function GamePlayerPage({
   const restart = () => {
     canvasRef.current?.restart();
     setScore(0);
-    setLives(3);
+    if (showLives) setLives(3);
     setEngineLevel(1);
     setPaused(false);
     setOver(false);
@@ -119,10 +121,12 @@ export default function GamePlayerPage({
             <div className="l">Puntuación</div>
             <div className="v">{score.toLocaleString("es-ES")}</div>
           </div>
-          <div className="hud-stat lives">
-            <div className="l">Vidas</div>
-            <div className="v">{"♥ ".repeat(lives).trim() || "—"}</div>
-          </div>
+          {showLives && (
+            <div className="hud-stat lives">
+              <div className="l">Vidas</div>
+              <div className="v">{"♥ ".repeat(lives).trim() || "—"}</div>
+            </div>
+          )}
           <div className="hud-stat level">
             <div className="l">Nivel</div>
             <div className="v">{String(level).padStart(2, "0")}</div>
