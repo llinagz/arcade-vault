@@ -13,6 +13,18 @@ export const GAMES: Game[] = [
     plays: "3.1K",
   },
   {
+    id: "arkanoid",
+    title: "ARKANOID",
+    short:
+      "Rebota la pelota y destruye las filas de bloques antes de perder tus tres vidas.",
+    long: "Controla una paleta en la base de la pantalla y rebota una pelota para romper filas de bloques de colores. Cada vez que despejas el tablero pasas al siguiente de los cinco niveles, la pelota se acelera un poco más y los patrones de bloques cambian. Pierdes una vida si la pelota cae por debajo de la paleta; el juego termina a la tercera.",
+    cat: "ARCADE",
+    cover: "cover-arkanoid",
+    color: "magenta",
+    best: 0,
+    plays: "0",
+  },
+  {
     id: "bloque-buster",
     title: "BLOQUE BUSTER",
     short: "Rebota la pelota y destruye muros de neón.",

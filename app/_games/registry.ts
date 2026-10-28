@@ -1,3 +1,4 @@
+import { createArkanoid } from "./arkanoid";
 import { createAsteroids } from "./asteroids";
 import { createTetris } from "./tetris";
 import type { GameDefinition } from "./types";
@@ -6,4 +7,5 @@ import type { GameDefinition } from "./types";
 export const ENGINES: Record<string, GameDefinition> = {
   asteroids: { factory: createAsteroids },
   tetris: { factory: createTetris, showLives: false },
+  arkanoid: { factory: createArkanoid },
 };
