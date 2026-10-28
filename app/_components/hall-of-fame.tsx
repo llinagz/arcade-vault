@@ -37,7 +37,11 @@ function PodiumSlot({
 }
 
 export function HallOfFame({ playableIds, rankings }: Props) {
-  const [tab, setTab] = useState(GAMES[0].id);
+  // `null` = Supabase no responde; se conserva el catálogo completo en ese caso.
+  const visibleGames = playableIds
+    ? GAMES.filter((g) => playableIds.includes(g.id))
+    : GAMES;
+  const [tab, setTab] = useState(visibleGames[0]?.id ?? "");
 
   const isPlayable = playableIds?.includes(tab) ?? false;
   const rows = isPlayable ? rankings[tab] : null;
@@ -53,7 +57,7 @@ export function HallOfFame({ playableIds, rankings }: Props) {
       </div>
 
       <div className="hall-tabs">
-        {GAMES.map((g) => (
+        {visibleGames.map((g) => (
           <button
             key={g.id}
             className={"chip" + (tab === g.id ? " active" : "")}

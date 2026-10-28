@@ -15,9 +15,12 @@ export default async function GameDetailPage({
   const game = GAMES.find((g) => g.id === id);
   if (!game) notFound();
 
-  // `null` = Supabase no responde; no se sabe si el juego es jugable.
+  // `null` = Supabase no responde; no se sabe si el juego es jugable, así que
+  // no se bloquea el acceso para no ocultar un juego real por un fallo transitorio.
   const playableIds = await getPlayableGameIds();
   const isPlayable = playableIds?.includes(game.id) ?? false;
+  if (playableIds !== null && !isPlayable) notFound();
+
   const [scores, stats] = isPlayable
     ? await Promise.all([getLeaderboard(game.id, 10), getGameStats(game.id)])
     : [null, null];
