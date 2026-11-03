@@ -26,6 +26,8 @@ npx skills@latest add Klerith/fernando-skills
 
 Para añadir un juego jugable con leaderboard real (desde `references/started-games/` o desde una descripción) se usa `/nuevo-juego` (`.claude/skills/nuevo-juego/`): genera su spec en `Borrador` con el patrón de los specs 05 y 06, y luego se implementa con `/spec-impl`.
 
+Antes de invocar `/nuevo-juego` conviene decidir **qué** juego toca a continuación con el subagente `game-planner` (`.claude/agents/game-planner.md`): analiza el catálogo (`GAMES`/`ENGINES`), las referencias sin portar y la tabla de encaje de `encaje-plataforma.md` para recomendar un candidato con justificación y esfuerzo estimado, sin escribir código ni specs. Mantiene su propia memoria versionada en `.claude/agents/game-planner/memoria-sugerencias.md` para no repetir sugerencias ya hechas, descartadas o implementadas.
+
 ## Skills
 
 Usa siempre /frontend-design para diseñar interfaces de usuario.
