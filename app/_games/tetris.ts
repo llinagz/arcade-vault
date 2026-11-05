@@ -2,7 +2,12 @@
 // estados. references/started-games/03-tetris no contiene código de
 // referencia; las reglas están definidas en specs/07-tetris-juego-real.md.
 
-import type { GameCallbacks, GameEngine } from "./types";
+import {
+  DEFAULT_SKIN,
+  type GameCallbacks,
+  type GameEngine,
+  type Skin,
+} from "./types";
 
 export const BOARD_COLS = 10;
 export const BOARD_ROWS = 20;
@@ -200,14 +205,64 @@ const SHAPES: Record<PieceType, readonly (readonly Cell[])[]> = {
   ],
 };
 
-export const PIECE_COLORS: Record<PieceType, string> = {
-  I: "#2dd4ff",
-  O: "#ffe14d",
-  T: "#c266ff",
-  S: "#3ef08a",
-  Z: "#ff4d6d",
-  J: "#4d7bff",
-  L: "#ff9a3d",
+// Paleta de dibujo por skin. `clasico` reproduce los colores originales del
+// motor sin cambios; `neon` reutiliza las variables neón de app/globals.css
+// (más tres tonos vivos adicionales para completar las 7 piezas); `retro`
+// deriva todo de un único fósforo verde CRT en 2-3 intensidades.
+export type TetrisPalette = {
+  pieces: Record<PieceType, string>;
+  board: string; // borde del tablero y del panel SIGUIENTE
+  grid: string; // borde de cada celda ocupada
+  text: string; // etiqueta "SIGUIENTE"
+  background: string;
+};
+
+export const PALETTES: Record<Skin, TetrisPalette> = {
+  clasico: {
+    pieces: {
+      I: "#2dd4ff",
+      O: "#ffe14d",
+      T: "#c266ff",
+      S: "#3ef08a",
+      Z: "#ff4d6d",
+      J: "#4d7bff",
+      L: "#ff9a3d",
+    },
+    board: "rgba(255,255,255,0.4)",
+    grid: "rgba(255,255,255,0.25)",
+    text: "#fff",
+    background: "#000",
+  },
+  neon: {
+    pieces: {
+      I: "#00f5ff", // --cyan
+      O: "#f5ff00", // --yellow
+      T: "#ff006e", // --magenta
+      S: "#00ff88", // --green
+      Z: "#ff2d6b", // tono vivo adicional (familia magenta)
+      J: "#2d6bff", // tono vivo adicional (familia cian/azul)
+      L: "#ff9a00", // tono vivo adicional (familia ámbar)
+    },
+    board: "rgba(0,245,255,0.5)",
+    grid: "rgba(0,245,255,0.3)",
+    text: "#00f5ff",
+    background: "#0a0a0f",
+  },
+  retro: {
+    pieces: {
+      I: "#33ff66",
+      O: "#33ff66",
+      T: "#1a8f3c",
+      S: "#33ff66",
+      Z: "#1a8f3c",
+      J: "#33ff66",
+      L: "#1a8f3c",
+    },
+    board: "rgba(51,255,102,0.5)",
+    grid: "rgba(51,255,102,0.3)",
+    text: "#33ff66",
+    background: "#000",
+  },
 };
 
 export type Board = (PieceType | null)[][]; // [fila][columna]; fila 0 = arriba
@@ -342,12 +397,14 @@ const isTextTarget = (target: EventTarget | null) =>
 export function createTetris(
   canvas: HTMLCanvasElement,
   callbacks: GameCallbacks,
+  skin: Skin,
 ): GameEngine {
   const context = canvas.getContext("2d");
   if (!context) {
     throw new Error("Tetris: no se pudo obtener el contexto 2D del canvas.");
   }
   const ctx: CanvasRenderingContext2D = context;
+  const palette = PALETTES[skin] ?? PALETTES[DEFAULT_SKIN];
 
   // ── Estado del juego ────────────────────────────────────────────────────────
   let board: Board = createEmptyBoard();
@@ -586,13 +643,13 @@ export function createTetris(
   function drawCell(x: number, y: number, color: string) {
     ctx.fillStyle = color;
     ctx.fillRect(x + 1, y + 1, CELL - 2, CELL - 2);
-    ctx.strokeStyle = "rgba(255,255,255,0.25)";
+    ctx.strokeStyle = palette.grid;
     ctx.lineWidth = 1;
     ctx.strokeRect(x + 1, y + 1, CELL - 2, CELL - 2);
   }
 
   function drawBoard() {
-    ctx.strokeStyle = "rgba(255,255,255,0.4)";
+    ctx.strokeStyle = palette.board;
     ctx.lineWidth = 2;
     ctx.strokeRect(BOARD_X, BOARD_Y, BOARD_COLS * CELL, BOARD_ROWS * CELL);
 
@@ -603,7 +660,7 @@ export function createTetris(
         drawCell(
           BOARD_X + col * CELL,
           BOARD_Y + row * CELL,
-          PIECE_COLORS[cell],
+          palette.pieces[cell],
         );
       }
     }
@@ -616,7 +673,7 @@ export function createTetris(
         drawCell(
           BOARD_X + col * CELL,
           BOARD_Y + row * CELL,
-          PIECE_COLORS[currentType],
+          palette.pieces[currentType],
         );
       }
     }
@@ -624,13 +681,13 @@ export function createTetris(
 
   function drawNextPanel() {
     const next = queue[0];
-    ctx.fillStyle = "#fff";
+    ctx.fillStyle = palette.text;
     ctx.font = "13px monospace";
     ctx.textAlign = "left";
     ctx.fillText("SIGUIENTE", PANEL_X, PANEL_Y - 10);
 
     const boxSize = 4 * CELL * 0.7;
-    ctx.strokeStyle = "rgba(255,255,255,0.4)";
+    ctx.strokeStyle = palette.board;
     ctx.lineWidth = 2;
     ctx.strokeRect(PANEL_X, PANEL_Y, boxSize, boxSize);
 
@@ -640,13 +697,13 @@ export function createTetris(
       drawCell(
         PANEL_X + dc * miniCell,
         PANEL_Y + dr * miniCell,
-        PIECE_COLORS[next],
+        palette.pieces[next],
       );
     }
   }
 
   function draw() {
-    ctx.fillStyle = "#000";
+    ctx.fillStyle = palette.background;
     ctx.fillRect(0, 0, W, H);
     drawBoard();
     drawNextPanel();

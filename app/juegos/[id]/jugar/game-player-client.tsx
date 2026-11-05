@@ -3,14 +3,21 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ENGINES } from "@/app/_games/registry";
-import type { GameDefinition } from "@/app/_games/types";
+import { SKINS, type GameDefinition, type Skin } from "@/app/_games/types";
 import { saveScore } from "@/app/_lib/save-score";
 import { useSession } from "@/app/_components/session-provider";
+import { useSkin } from "@/app/_components/skin-provider";
 import {
   GameCanvas,
   type GameCanvasHandle,
 } from "@/app/_components/game-canvas";
 import type { Game } from "@/app/_lib/types";
+
+const SKIN_LABELS: Record<Skin, string> = {
+  neon: "NEÓN",
+  retro: "RETRO",
+  clasico: "CLÁSICO",
+};
 
 export function GamePlayerClient({ game }: { game: Game }) {
   // Motor real del juego, si lo tiene; si no, se conserva la simulación.
@@ -19,6 +26,7 @@ export function GamePlayerClient({ game }: { game: Game }) {
   const showLives = def?.showLives ?? true;
   const router = useRouter();
   const { user } = useSession();
+  const { skin, setSkin } = useSkin();
   const canvasRef = useRef<GameCanvasHandle>(null);
 
   const [score, setScore] = useState(0);
@@ -147,6 +155,20 @@ export function GamePlayerClient({ game }: { game: Game }) {
             SALIR
           </button>
         </div>
+        {factory && (
+          <div className="hud-actions" style={{ marginTop: 10 }}>
+            {SKINS.map((s) => (
+              <button
+                key={s}
+                className={`btn${s === skin ? "" : " ghost"}`}
+                aria-pressed={s === skin}
+                onClick={() => setSkin(s)}
+              >
+                {SKIN_LABELS[s]}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       <div className="crt">
@@ -156,6 +178,7 @@ export function GamePlayerClient({ game }: { game: Game }) {
               ref={canvasRef}
               factory={factory}
               paused={paused}
+              skin={skin}
               callbacks={{
                 onScore: setScore,
                 onLives: setLives,

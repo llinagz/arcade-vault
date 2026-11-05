@@ -28,6 +28,8 @@ Para añadir un juego jugable con leaderboard real (desde `references/started-ga
 
 Antes de invocar `/nuevo-juego` conviene decidir **qué** juego toca a continuación con el subagente `game-planner` (`.claude/agents/game-planner.md`): analiza el catálogo (`GAMES`/`ENGINES`), las referencias sin portar y la tabla de encaje de `encaje-plataforma.md` para recomendar un candidato con justificación y esfuerzo estimado, sin escribir código ni specs. Mantiene su propia memoria versionada en `.claude/agents/game-planner/memoria-sugerencias.md` para no repetir sugerencias ya hechas, descartadas o implementadas.
 
+Para añadir o verificar los 3 skins de paleta de colores (`neon`, `retro`, `clasico`, este último por defecto) de un juego con motor real se usa el subagente `skin-designer` (`.claude/agents/skin-designer.md`): a diferencia de `game-planner`, sí escribe y edita código (el tipo `Skin` de `app/_games/types.ts`, el `PALETTES` de cada motor, el `SkinProvider` y el selector del HUD), y documenta su estado en `references/game-with-themes.md`.
+
 ## Skills
 
 Usa siempre /frontend-design para diseñar interfaces de usuario.

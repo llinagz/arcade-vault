@@ -5,6 +5,7 @@ import type {
   GameCallbacks,
   GameEngine,
   GameFactory,
+  Skin,
 } from "@/app/_games/types";
 
 export type GameCanvasHandle = {
@@ -16,16 +17,22 @@ type GameCanvasProps = {
   factory: GameFactory;
   callbacks: GameCallbacks;
   paused: boolean;
+  skin: Skin;
   ref?: Ref<GameCanvasHandle>;
 };
 
 // Monta el motor de un juego en un <canvas> de 800×600 (resolución lógica fija,
 // escalada por CSS) y lo destruye al desmontar. Debe colocarse dentro de
 // `.crt-screen`.
+//
+// `skin` forma parte de las dependencias del efecto que crea el motor: un
+// cambio de skin remonta el motor (y por tanto reinicia la partida en curso),
+// porque hoy ninguna factoría admite cambiar la paleta sin recrearse.
 export function GameCanvas({
   factory,
   callbacks,
   paused,
+  skin,
   ref,
 }: GameCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -41,18 +48,22 @@ export function GameCanvas({
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const engine = factory(canvas, {
-      onScore: (score) => callbacksRef.current.onScore(score),
-      onLives: (lives) => callbacksRef.current.onLives(lives),
-      onLevel: (level) => callbacksRef.current.onLevel(level),
-      onGameOver: (finalScore) => callbacksRef.current.onGameOver(finalScore),
-    });
+    const engine = factory(
+      canvas,
+      {
+        onScore: (score) => callbacksRef.current.onScore(score),
+        onLives: (lives) => callbacksRef.current.onLives(lives),
+        onLevel: (level) => callbacksRef.current.onLevel(level),
+        onGameOver: (finalScore) => callbacksRef.current.onGameOver(finalScore),
+      },
+      skin,
+    );
     engineRef.current = engine;
     return () => {
       engine.destroy();
       engineRef.current = null;
     };
-  }, [factory]);
+  }, [factory, skin]);
 
   useEffect(() => {
     if (paused) engineRef.current?.pause();
