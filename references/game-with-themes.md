@@ -1,0 +1,20 @@
+# Skins de los juegos — registro
+
+| Juego     | Motor                    | Skins presentes          | Paleta clásica                               | Paleta neón                                                   | Paleta retro                                    | Última revisión | Notas                                                                                                                                                 |
+| --------- | ------------------------- | ------------------------- | --------------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------ | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| asteroids | `app/_games/asteroids.ts` | neon, retro, clasico      | nave/balas/asteroides `#fff`, propulsor naranja `rgba(255,130,0,.85)`, pulso `#0ff` | nave `#00f5ff`, balas `#f5ff00`, asteroides `#ff006e` (variables `--cyan`/`--yellow`/`--magenta` de `app/globals.css`) | fósforo ámbar CRT: nave/balas/accent `#ffb000`, asteroides `#8a5a00` | 2026-11-05        | Verificado con `tsc --noEmit`, `eslint` y `next build` sin errores. `withAlpha()` convierte el hex de `accent` a rgba para el pulso del power-up y el parpadeo de "DISPARO TRIPLE". |
+| tetris    | `app/_games/tetris.ts`    | neon, retro, clasico      | 7 piezas con los hex originales de `PIECE_COLORS`, tablero/rejilla blancos translúcidos | piezas I/O/T/S en `--cyan`/`--yellow`/`--magenta`/`--green`; Z/J/L en 3 tonos neón adicionales inventados (`#ff2d6b`, `#2d6bff`, `#ff9a00`) | fósforo verde CRT: piezas en `#33ff66`/`#1a8f3c` alternadas, tablero/texto `#33ff66` | 2026-11-05        | Implementado como referencia de la arquitectura (primera invocación de `skin-designer`, ninguna paleta existía todavía). `PIECE_COLORS` sustituido por `PALETTES`. |
+| arkanoid  | `app/_games/arkanoid.ts`  | (ninguno — pendiente)     | `BLOCK_SHADES` actual, sin cambios            | pendiente                                                       | pendiente                                        | 2026-11-05        | Solo se actualizó la firma de `createArkanoid` para aceptar `skin: Skin` (parámetro `_skin`, sin usar) y mantener `GameFactory` consistente entre los tres motores; no tiene `PALETTES` todavía. Pendiente de una invocación futura de `skin-designer` centrada en Arkanoid. |
+
+## Infraestructura compartida (añadida en esta invocación)
+
+- `app/_games/types.ts`: `Skin`, `SKINS`, `DEFAULT_SKIN`, y `GameFactory` con el tercer parámetro `skin` obligatorio.
+- `app/_components/skin-provider.tsx`: `SkinProvider` + `useSkin()`, mismo patrón que `session-provider.tsx` (estado inicial `DEFAULT_SKIN`, lectura de `localStorage["av_skin"]` solo en `useEffect` tras el montaje, preferencia global para todos los juegos).
+- `app/layout.tsx`: `SkinProvider` montado dentro de `SessionProvider`, envolviendo `Nav`/`main`/`footer`.
+- `app/_components/game-canvas.tsx`: prop `skin: Skin`, pasada como tercer argumento a la factoría; añadida a las dependencias del `useEffect` que crea el motor (cambiar de skin remonta el motor y reinicia la partida en curso — documentado en el propio componente).
+- `app/juegos/[id]/jugar/game-player-client.tsx`: selector de 3 botones (`NEÓN`/`RETRO`/`CLÁSICO`) con `.btn`/`.btn.ghost`, debajo de `.hud-actions`, solo si `ENGINES[game.id]` existe; lee/escribe con `useSkin()`.
+
+## Decisiones de color documentadas
+
+- Neón: se reutilizan siempre `--cyan`/`--magenta`/`--yellow`/`--green` de `app/globals.css` donde hay sitio; cuando un motor necesita más de 4 colores distintos (las 7 piezas de tetris), se completan con tonos vivos adicionales dentro de la misma familia neón, anotados arriba con su hex.
+- Retro: un solo tono fósforo CRT por juego, derivado en 2-3 intensidades. Asteroids usa ámbar (`#ffb000`/`#8a5a00`); tetris usa verde (`#33ff66`/`#1a8f3c`), elegido para diferenciarlos visualmente entre sí dentro del catálogo.

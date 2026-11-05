@@ -1,7 +1,7 @@
 // Port a TypeScript de references/started-games/04-arkanoid/game.js y levels.js.
 // Mismo orden y nombres que el original para poder compararlos 1:1.
 
-import type { GameCallbacks, GameEngine } from "./types";
+import type { GameCallbacks, GameEngine, Skin } from "./types";
 
 const W = 800;
 const H = 600;
@@ -186,6 +186,10 @@ const isTextTarget = (target: EventTarget | null) =>
 export function createArkanoid(
   canvas: HTMLCanvasElement,
   callbacks: GameCallbacks,
+  // `skin` solo se acepta aquí por consistencia de firma con `GameFactory`
+  // (app/_games/types.ts); Arkanoid aún no tiene `PALETTES` propio (pendiente
+  // de una invocación futura de skin-designer, ver references/game-with-themes.md).
+  _skin: Skin,
 ): GameEngine {
   const context = canvas.getContext("2d");
   if (!context) {

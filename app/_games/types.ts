@@ -13,9 +13,14 @@ export type GameEngine = {
   destroy(): void; // cancela el bucle y retira los listeners
 };
 
+export type Skin = "neon" | "retro" | "clasico";
+export const SKINS: Skin[] = ["neon", "retro", "clasico"];
+export const DEFAULT_SKIN: Skin = "clasico";
+
 export type GameFactory = (
   canvas: HTMLCanvasElement,
   callbacks: GameCallbacks,
+  skin: Skin,
 ) => GameEngine;
 
 export type GameDefinition = {

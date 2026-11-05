@@ -1,10 +1,60 @@
 // Port a TypeScript de references/started-games/02-asteroids/game.js.
 // Mismo orden y nombres que el original para poder compararlos 1:1.
 
-import type { GameCallbacks, GameEngine } from "./types";
+import {
+  DEFAULT_SKIN,
+  type GameCallbacks,
+  type GameEngine,
+  type Skin,
+} from "./types";
 
 const W = 800;
 const H = 600;
+
+// Paleta de dibujo por skin, mismo patrón que tetris.ts (app/_games/tetris.ts).
+// `clasico` reproduce los colores originales (blanco para nave/balas/
+// asteroides, naranja para la llama del propulsor, cian para el pulso del
+// power-up); `neon` reutiliza las variables neón de app/globals.css; `retro`
+// deriva todo de un único fósforo ámbar CRT en 2-3 intensidades.
+export type AsteroidsPalette = {
+  ship: string;
+  bullet: string;
+  asteroid: string;
+  thrust: string; // llama del propulsor (ya incluye su propia alpha)
+  accent: string; // pulso del power-up y aviso "DISPARO TRIPLE"
+  particle: string; // componentes "r,g,b" de la explosión, con alpha aparte
+  background: string;
+};
+
+export const PALETTES: Record<Skin, AsteroidsPalette> = {
+  clasico: {
+    ship: "#fff",
+    bullet: "#fff",
+    asteroid: "#fff",
+    thrust: "rgba(255, 130, 0, 0.85)",
+    accent: "#0ff",
+    particle: "255,255,255",
+    background: "#000",
+  },
+  neon: {
+    ship: "#00f5ff", // --cyan
+    bullet: "#f5ff00", // --yellow
+    asteroid: "#ff006e", // --magenta
+    thrust: "rgba(0, 255, 136, 0.85)", // --green
+    accent: "#00f5ff", // --cyan
+    particle: "0,245,255",
+    background: "#0a0a0f",
+  },
+  retro: {
+    ship: "#ffb000",
+    bullet: "#ffb000",
+    asteroid: "#8a5a00",
+    thrust: "rgba(255, 176, 0, 0.85)",
+    accent: "#ffb000",
+    particle: "255,176,0",
+    background: "#000",
+  },
+};
 
 type Keys = Record<string, boolean | undefined>;
 
@@ -14,6 +64,22 @@ const dist = (a: { x: number; y: number }, b: { x: number; y: number }) =>
   Math.hypot(a.x - b.x, a.y - b.y);
 const rand = (min: number, max: number) => min + Math.random() * (max - min);
 const randInt = (min: number, max: number) => Math.floor(rand(min, max + 1));
+
+// Convierte un color hex (#rgb o #rrggbb) de una paleta en rgba con la alpha
+// dada, para los efectos con pulso/transparencia (power-up, aviso de disparo
+// triple).
+function withAlpha(hex: string, alpha: number): string {
+  let h = hex.replace("#", "");
+  if (h.length === 3)
+    h = h
+      .split("")
+      .map((c) => c + c)
+      .join("");
+  const r = parseInt(h.slice(0, 2), 16);
+  const g = parseInt(h.slice(2, 4), 16);
+  const b = parseInt(h.slice(4, 6), 16);
+  return `rgba(${r},${g},${b},${alpha.toFixed(2)})`;
+}
 
 // ── Bullet ────────────────────────────────────────────────────────────────────
 class Bullet {
@@ -43,8 +109,8 @@ class Bullet {
     if (this.ttl <= 0) this.dead = true;
   }
 
-  draw(ctx: CanvasRenderingContext2D) {
-    ctx.fillStyle = "#fff";
+  draw(ctx: CanvasRenderingContext2D, palette: AsteroidsPalette) {
+    ctx.fillStyle = palette.bullet;
     ctx.beginPath();
     ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
     ctx.fill();
@@ -127,11 +193,11 @@ class Asteroid {
     ];
   }
 
-  draw(ctx: CanvasRenderingContext2D) {
+  draw(ctx: CanvasRenderingContext2D, palette: AsteroidsPalette) {
     ctx.save();
     ctx.translate(this.x, this.y);
     ctx.rotate(this.rot);
-    ctx.strokeStyle = "#fff";
+    ctx.strokeStyle = palette.asteroid;
     ctx.lineWidth = 1.5;
     ctx.lineJoin = "round";
     ctx.beginPath();
@@ -216,7 +282,7 @@ class Ship {
     return [new Bullet(ox, oy, this.angle)];
   }
 
-  draw(ctx: CanvasRenderingContext2D) {
+  draw(ctx: CanvasRenderingContext2D, palette: AsteroidsPalette) {
     if (this.dead) return;
     // Parpadeo durante invencibilidad de reaparición
     if (this.invincible > 0 && Math.floor(this.invincible * 8) % 2 === 0)
@@ -225,7 +291,7 @@ class Ship {
     ctx.save();
     ctx.translate(this.x, this.y);
     ctx.rotate(this.angle);
-    ctx.strokeStyle = "#fff";
+    ctx.strokeStyle = palette.ship;
     ctx.lineWidth = 1.5;
     ctx.lineJoin = "round";
 
@@ -244,7 +310,7 @@ class Ship {
       ctx.moveTo(-8, -4);
       ctx.lineTo(-8 - rand(6, 14), 0);
       ctx.lineTo(-8, 4);
-      ctx.strokeStyle = "rgba(255, 130, 0, 0.85)";
+      ctx.strokeStyle = palette.thrust;
       ctx.stroke();
     }
 
@@ -281,9 +347,9 @@ class Particle {
     if (this.ttl <= 0) this.dead = true;
   }
 
-  draw(ctx: CanvasRenderingContext2D) {
+  draw(ctx: CanvasRenderingContext2D, palette: AsteroidsPalette) {
     const alpha = this.ttl / this.life;
-    ctx.strokeStyle = `rgba(255,255,255,${alpha.toFixed(2)})`;
+    ctx.strokeStyle = `rgba(${palette.particle},${alpha.toFixed(2)})`;
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(this.x, this.y);
@@ -316,11 +382,11 @@ class PowerUp {
     if (this.ttl <= 0) this.dead = true;
   }
 
-  draw(ctx: CanvasRenderingContext2D) {
+  draw(ctx: CanvasRenderingContext2D, palette: AsteroidsPalette) {
     const pulse = 0.6 + 0.4 * Math.sin(this.age * 6);
     ctx.save();
     ctx.translate(this.x, this.y);
-    ctx.strokeStyle = `rgba(0, 255, 255, ${pulse.toFixed(2)})`;
+    ctx.strokeStyle = withAlpha(palette.accent, pulse);
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.arc(0, 0, this.radius, 0, Math.PI * 2);
@@ -360,12 +426,14 @@ const isTextTarget = (target: EventTarget | null) =>
 export function createAsteroids(
   canvas: HTMLCanvasElement,
   callbacks: GameCallbacks,
+  skin: Skin,
 ): GameEngine {
   const context = canvas.getContext("2d");
   if (!context) {
     throw new Error("Asteroids: no se pudo obtener el contexto 2D del canvas.");
   }
   const ctx: CanvasRenderingContext2D = context;
+  const palette = PALETTES[skin] ?? PALETTES[DEFAULT_SKIN];
 
   // ── Estado del juego ────────────────────────────────────────────────────────
   let ship = new Ship();
@@ -596,18 +664,18 @@ export function createAsteroids(
   // Sin HUD, GAME OVER ni reinicio: eso lo pinta la plataforma. Solo se
   // conserva el aviso del disparo triple, que no tiene equivalente en el HUD.
   function draw() {
-    ctx.fillStyle = "#000";
+    ctx.fillStyle = palette.background;
     ctx.fillRect(0, 0, W, H);
 
-    particles.forEach((p) => p.draw(ctx));
-    powerups.forEach((p) => p.draw(ctx));
-    asteroids.forEach((a) => a.draw(ctx));
-    bullets.forEach((b) => b.draw(ctx));
-    ship.draw(ctx);
+    particles.forEach((p) => p.draw(ctx, palette));
+    powerups.forEach((p) => p.draw(ctx, palette));
+    asteroids.forEach((a) => a.draw(ctx, palette));
+    bullets.forEach((b) => b.draw(ctx, palette));
+    ship.draw(ctx, palette);
 
     if (ship.tripleShotTimer > 0) {
       ctx.textAlign = "left";
-      ctx.fillStyle = "#0ff";
+      ctx.fillStyle = palette.accent;
       ctx.font = "13px monospace";
       ctx.fillText(
         `DISPARO TRIPLE ${ship.tripleShotTimer.toFixed(1)}s`,
