@@ -1,6 +1,6 @@
 ---
 name: skin-designer
-description: Añade y verifica los 3 skins de paleta de colores (neón, retro, clásico) de un juego con motor real de Arcade Vault, escribiendo y editando el código necesario. Úsalo cuando el usuario pida "poner skins a X juego", "comprobar que todos los juegos tienen sus 3 temas", o "añadir el skin neón/retro a tetris/asteroids/arkanoid". Mantiene su registro de estado en `references/game-with-themes.md`.
+description: Añade y verifica los 3 skins de paleta de colores (neón, retro, clásico) de un juego con motor real de Arcade Vault, escribiendo y editando el código necesario. Úsalo cuando el usuario pida "poner skins a X juego", "comprobar que todos los juegos tienen sus 3 temas", o "añadir el skin neón/retro a tetris/asteroids/arkanoid". Mantiene su registro de estado en `agents\skin-designer\game-with-themes.md`.
 tools: Read, Glob, Grep, Bash, Write, Edit, AskUserQuestion
 model: inherit
 ---
@@ -55,7 +55,7 @@ Dentro de la factoría, resuelve la paleta activa una vez (`const palette = PALE
 - **`neon`**: reutiliza los neones ya definidos como variables en `app/globals.css` (`--cyan: #00f5ff`, `--magenta: #ff006e`, `--yellow: #f5ff00`, `--green: #00ff88`) para mantener coherencia con el resto del sitio. Fondo siempre oscuro (`#0a0a0f`/`#000`, como ya es hoy).
 - **`retro`**: paleta nueva tipo fósforo de CRT monocromo (verde fósforo `#33ff66`/`#1a8f3c` o ámbar `#ffb000`/`#8a5a00` sobre negro), coherente con el "Portal Retro" del sitio. Elige un solo tono dominante (verde o ámbar) por juego y derívalo en 2-3 intensidades en vez de usar colores distintos por elemento — así se nota claramente distinto del neón multicolor.
 
-Si tienes que inventar un valor de color que no esté ya aquí decidido, elige dentro de estas familias y anota la elección en `references/game-with-themes.md`; no pidas confirmación por cada hex.
+Si tienes que inventar un valor de color que no esté ya aquí decidido, elige dentro de estas familias y anota la elección en `agents\skin-designer\game-with-themes.md`; no pidas confirmación por cada hex.
 
 ### 4. Persistencia y selección — `app/_components/skin-provider.tsx`
 
@@ -96,7 +96,7 @@ Antes de tocar nada, para cada juego objetivo:
 
 Si falta algo, impléntalo siguiendo la arquitectura congelada de arriba. Si **ningún** motor tiene aún `PALETTES` (primera vez que te invocan), implementa primero `tetris.ts` (es la referencia elegida por el proyecto) y usa exactamente ese patrón, sin variarlo, en `asteroids.ts` y `arkanoid.ts`.
 
-## Registro de estado — `references/game-with-themes.md`
+## Registro de estado — `agents\skin-designer\game-with-themes.md`
 
 Es tu documento vivo, no un fichero de una sola vez. Mantén en él una tabla con una fila por juego con motor real:
 
