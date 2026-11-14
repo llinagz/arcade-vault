@@ -1196,6 +1196,18 @@ a {
   display: flex;
   gap: 10px;
 }
+.hud-stats {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.skin-picker-hud {
+  margin-top: 10px;
+}
+/* Bajo el pad: solo en táctil (ver bloque compacto de pointer: coarse) */
+.skin-picker-mobile {
+  display: none;
+}
 
 .crt {
   position: relative;
@@ -1294,22 +1306,165 @@ a {
   box-shadow: 0 0 6px var(--green);
 }
 
-/* Aviso para juegos con motor real: solo se ve en dispositivos táctiles */
-.keyboard-notice {
+/* ===== pad táctil ===== */
+/* Oculto por defecto: solo existe en dispositivos con puntero grueso. */
+.touch-pad {
   display: none;
-  margin-top: 16px;
-  padding: 10px 14px;
-  border: 1px solid var(--magenta);
-  color: var(--magenta);
-  font-family: var(--pixel);
-  font-size: 10px;
-  letter-spacing: 0.16em;
-  text-align: center;
-  text-shadow: 0 0 8px rgba(255, 0, 110, 0.5);
 }
 @media (pointer: coarse) {
-  .keyboard-notice {
-    display: block;
+  .touch-pad {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    background: #050507;
+    box-shadow:
+      0 0 0 4px #1b1b22,
+      0 0 0 5px #2a2a35;
+    /* El pad nunca debe hacer scroll, zoom ni seleccionar texto */
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+.touch-pad[data-disabled] {
+  opacity: 0.4;
+  filter: grayscale(1);
+}
+
+.touch-btn {
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--pixel);
+  color: var(--cyan);
+  background: #14141c;
+  border: 1px solid var(--line);
+  text-shadow: 0 0 6px rgba(0, 245, 255, 0.5);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 60ms ease-out,
+    background-color 60ms ease-out,
+    box-shadow 60ms ease-out;
+}
+.touch-btn:focus {
+  outline: none;
+}
+
+/* Cruz de direcciones: botones contiguos, las filas sin botón colapsan */
+.touch-pad-dpad {
+  --key: 56px;
+  display: grid;
+  grid-template-columns: repeat(3, calc(var(--key) + 4px));
+  grid-template-areas:
+    ". up ."
+    "left . right"
+    ". down .";
+}
+.touch-pad-dpad::before {
+  content: "";
+  grid-area: 2 / 2;
+  margin: 2px;
+  background: #14141c;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  opacity: 0.6;
+}
+.touch-pad-dpad .touch-btn {
+  width: var(--key);
+  height: var(--key);
+  margin: 2px;
+  border-radius: 10px;
+  font-size: 22px;
+}
+.touch-pad-dpad [data-slot="up"] {
+  grid-area: up;
+}
+.touch-pad-dpad [data-slot="down"] {
+  grid-area: down;
+}
+.touch-pad-dpad [data-slot="left"] {
+  grid-area: left;
+}
+.touch-pad-dpad [data-slot="right"] {
+  grid-area: right;
+}
+/* Solo izquierda/derecha (p. ej. Arkanoid): dos teclas grandes sin centro */
+.touch-pad-dpad:not(:has([data-slot="up"], [data-slot="down"])) {
+  --key: 84px;
+  grid-template-columns: repeat(2, calc(var(--key) + 4px));
+  grid-template-areas: "left right";
+}
+.touch-pad-dpad:not(:has([data-slot="up"], [data-slot="down"]))::before {
+  display: none;
+}
+
+/* Acciones: botones redondos, A arriba a la derecha y B abajo a la izquierda */
+.touch-pad-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.touch-pad-actions .touch-btn {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  font-size: 8px;
+  letter-spacing: 0.04em;
+}
+.touch-pad-actions [data-slot="a"] {
+  order: 2;
+  color: var(--magenta);
+  border-color: var(--magenta);
+  text-shadow: 0 0 6px rgba(255, 0, 110, 0.6);
+}
+.touch-pad-actions [data-slot="b"] {
+  order: 1;
+  color: var(--yellow);
+  border-color: var(--yellow);
+  text-shadow: 0 0 6px rgba(245, 255, 0, 0.5);
+}
+.touch-pad-actions:has([data-slot="b"]) [data-slot="a"] {
+  transform: translateY(-16px);
+}
+.touch-pad-actions:has([data-slot="b"]) [data-slot="b"] {
+  transform: translateY(8px);
+}
+
+/* Pulsado: se hunde y se enciende con el color de su borde */
+.touch-pad-dpad .touch-btn[data-pressed] {
+  background: rgba(0, 245, 255, 0.22);
+  border-color: var(--cyan);
+  box-shadow: 0 0 14px rgba(0, 245, 255, 0.55);
+  transform: scale(0.94);
+}
+.touch-pad-actions [data-slot="a"][data-pressed] {
+  background: rgba(255, 0, 110, 0.3);
+  box-shadow: 0 0 18px rgba(255, 0, 110, 0.6);
+}
+.touch-pad-actions [data-slot="b"][data-pressed] {
+  background: rgba(245, 255, 0, 0.22);
+  box-shadow: 0 0 18px rgba(245, 255, 0, 0.5);
+}
+.touch-pad-actions .touch-btn[data-pressed] {
+  scale: 0.94;
+}
+@media (prefers-reduced-motion: reduce) {
+  .touch-btn {
+    transition: none;
   }
 }
 
@@ -1838,6 +1993,57 @@ a {
   }
   .av-player {
     padding: 0 16px 32px;
+  }
+}
+
+/* Pantalla de juego compacta en táctil: HUD + canvas + pad sin scroll en 390×844.
+   Va después de los media queries por ancho para ganar en igualdad de especificidad. */
+@media (pointer: coarse) {
+  .av-player {
+    margin: 12px auto;
+    padding: 0 12px 24px;
+  }
+  .player-hud {
+    gap: 8px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+  .hud-stats {
+    gap: 14px;
+    flex-wrap: nowrap;
+  }
+  .hud-stat .l {
+    font-size: 8px;
+    letter-spacing: 0.08em;
+  }
+  .hud-stat .v {
+    font-size: 12px;
+  }
+  .hud-stat.player-name .v {
+    max-width: 76px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .hud-actions .btn {
+    padding: 8px 12px;
+    font-size: 8px;
+    letter-spacing: 0.08em;
+  }
+  .crt {
+    padding: 10px;
+    border-radius: 18px;
+  }
+  .crt-bottom {
+    display: none;
+  }
+  .skin-picker-hud {
+    display: none;
+  }
+  .skin-picker-mobile {
+    display: flex;
+    justify-content: center;
+    margin-top: 14px;
   }
 }
 
