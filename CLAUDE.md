@@ -30,6 +30,8 @@ Antes de invocar `/nuevo-juego` conviene decidir **qué** juego toca a continuac
 
 Para añadir o verificar los 3 skins de paleta de colores (`neon`, `retro`, `clasico`, este último por defecto) de un juego con motor real se usa el subagente `skin-designer` (`.claude/agents/skin-designer.md`): a diferencia de `game-planner`, sí escribe y edita código (el tipo `Skin` de `app/_games/types.ts`, el `PALETTES` de cada motor, el `SkinProvider` y el selector del HUD), y documenta su estado en `references/game-with-themes.md`.
 
+Para revisar y adaptar la jugabilidad móvil (pad táctil, `controls`, HUD compacto de `/jugar`) de los juegos con motor real se usa el subagente `mobile-porter` (`.claude/agents/mobile-porter.md`): también escribe código, pero dentro del contrato del spec 09 y sin tocar los motores, y registra el estado en `.claude/agents/mobile-porter/mobile-status.md`.
+
 ## Skills
 
 Usa siempre /frontend-design para diseñar interfaces de usuario.

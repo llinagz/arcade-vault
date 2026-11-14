@@ -1,0 +1,7 @@
+# Estado móvil de los juegos — registro
+
+| Juego     | Motor                     | Teclas del motor | Controls declarados                                                                  | Mantener/toque OK | Encaja 390×844 | Última revisión | Notas                                                                     |
+| --------- | ------------------------- | ---------------- | ------------------------------------------------------------------------------------ | ----------------- | -------------- | --------------- | ------------------------------------------------------------------------- |
+| asteroids | `app/_games/asteroids.ts` | pendiente        | left→ArrowLeft, right→ArrowRight, up→ArrowUp, a→Space (DISPARO)                      | pendiente         | no verificado  | —               | Implementado por el spec 09. Pendiente de la primera revisión del agente. |
+| tetris    | `app/_games/tetris.ts`    | pendiente        | left→ArrowLeft, right→ArrowRight, down→ArrowDown, a→ArrowUp (ROTAR), b→Space (CAÍDA) | pendiente         | no verificado  | —               | Implementado por el spec 09. Pendiente de la primera revisión del agente. |
+| arkanoid  | `app/_games/arkanoid.ts`  | pendiente        | left→ArrowLeft, right→ArrowRight                                                     | pendiente         | no verificado  | —               | Implementado por el spec 09. Pendiente de la primera revisión del agente. |
