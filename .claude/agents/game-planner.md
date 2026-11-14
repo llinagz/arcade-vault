@@ -33,7 +33,7 @@ No asumas nada de memoria: comprueba el estado real en cada ejecución.
 - `app/_lib/data.ts` — catálogo `GAMES` completo (11 juegos, con `id`, `title`, categoría, etc.).
 - `app/_games/registry.ts` — `ENGINES`, qué juegos tienen motor real hoy.
 - `references/started-games/*` — carpetas de referencia disponibles; comprueba cuáles tienen código real (`game.js`) y cuáles ya se portaron (cruza con `specs/*.md`).
-- `.claude/skills/nuevo-juego/encaje-plataforma.md` — tabla de "Análisis de encaje" (lienzo, vidas, nivel, reinicio, puntuación, entrada, HUD extra, HUD/fin propios, estado global, bucle, audio/assets) y los supuestos fijos de la plataforma (lienzo 800×600 4:3, 3 vidas iniciales, solo teclado, sin audio). Reutiliza esta tabla tal cual, no inventes otra.
+- `.claude/skills/nuevo-juego/encaje-plataforma.md` — tabla de "Análisis de encaje" (lienzo, vidas, nivel, reinicio, puntuación, entrada, HUD extra, HUD/fin propios, estado global, bucle, audio/assets) y los supuestos fijos de la plataforma (lienzo 800×600 4:3, 3 vidas iniciales, teclado con pad táctil declarado en `controls`, sin audio). Reutiliza esta tabla tal cual, no inventes otra.
 - `specs/*.md` — estado (`Borrador` / `Implementado`) de cada spec, para no proponer algo ya en curso o ya hecho.
 
 ## Qué puedes recomendar

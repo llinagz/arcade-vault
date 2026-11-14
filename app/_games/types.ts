@@ -23,7 +23,18 @@ export type GameFactory = (
   skin: Skin,
 ) => GameEngine;
 
+// Posición de un botón en el pad táctil: cruz (up/down/left/right) o acción (a/b).
+export type TouchSlot = "up" | "down" | "left" | "right" | "a" | "b";
+
+export type TouchButton = {
+  slot: TouchSlot; // posición en el pad
+  code: string; // KeyboardEvent.code que se despacha: "ArrowLeft", "Space"…
+  label: string; // texto visible: "←", "DISPARO"
+  ariaLabel: string; // nombre accesible: "Izquierda", "Disparar"
+};
+
 export type GameDefinition = {
   factory: GameFactory;
   showLives?: boolean; // por defecto true
+  controls: TouchButton[]; // pad táctil del juego (obligatorio)
 };

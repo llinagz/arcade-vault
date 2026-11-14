@@ -7,6 +7,7 @@ import { SKINS, type GameDefinition, type Skin } from "@/app/_games/types";
 import { saveScore } from "@/app/_lib/save-score";
 import { useSession } from "@/app/_components/session-provider";
 import { useSkin } from "@/app/_components/skin-provider";
+import { TouchPad } from "@/app/_components/touch-pad";
 import {
   GameCanvas,
   type GameCanvasHandle,
@@ -109,11 +110,28 @@ export function GamePlayerClient({ game }: { game: Game }) {
     setSaveState(ok ? "saved" : "error");
   };
 
+  // Se renderiza dos veces: en el HUD (escritorio) y bajo el pad (táctil);
+  // el CSS muestra solo una según `pointer: coarse`.
+  const skinPicker = (className: string) => (
+    <div className={`hud-actions skin-picker ${className}`}>
+      {SKINS.map((s) => (
+        <button
+          key={s}
+          className={`btn${s === skin ? "" : " ghost"}`}
+          aria-pressed={s === skin}
+          onClick={() => setSkin(s)}
+        >
+          {SKIN_LABELS[s]}
+        </button>
+      ))}
+    </div>
+  );
+
   return (
     <div className="av-player fade-in">
       <div className="player-hud">
-        <div style={{ display: "flex", gap: 24, flexWrap: "wrap" }}>
-          <div className="hud-stat">
+        <div className="hud-stats">
+          <div className="hud-stat player-name">
             <div className="l">Jugador</div>
             <div className="v" style={{ color: "var(--ink)" }}>
               {name}
@@ -155,20 +173,7 @@ export function GamePlayerClient({ game }: { game: Game }) {
             SALIR
           </button>
         </div>
-        {factory && (
-          <div className="hud-actions" style={{ marginTop: 10 }}>
-            {SKINS.map((s) => (
-              <button
-                key={s}
-                className={`btn${s === skin ? "" : " ghost"}`}
-                aria-pressed={s === skin}
-                onClick={() => setSkin(s)}
-              >
-                {SKIN_LABELS[s]}
-              </button>
-            ))}
-          </div>
-        )}
+        {factory && skinPicker("skin-picker-hud")}
       </div>
 
       <div className="crt">
@@ -228,7 +233,8 @@ export function GamePlayerClient({ game }: { game: Game }) {
           <span>CARGA · 1MB</span>
         </div>
       </div>
-      {factory && <div className="keyboard-notice">REQUIERE TECLADO</div>}
+      {def && <TouchPad controls={def.controls} disabled={paused || over} />}
+      {factory && skinPicker("skin-picker-mobile")}
 
       {over && (
         <div className="modal-bd">
